@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icon.svg" alt=""><h1>Docs</h1></div>
+  <input id="q" type="search" placeholder="Search titles, names, numbers, text…" autocomplete="off">
+  <button id="setupBtn" class="ghost" title="Connect the phone app">Phone setup</button>
+</header>
+<nav id="kinds"></nav>
+<main>
+  <p id="count" class="muted"></p>
+  <section id="grid"></section>
+  <div id="empty" hidden>
+    <h2>No documents yet</h2>
+    <p>Scan something in the phone app and turn on backup. Open <b>Phone setup</b> above for the address and key.</p>
+  </div>
+</main>
+
+<dialog id="doc">
+  <div class="dhead">
+    <div><h2 id="dTitle"></h2><p id="dMeta" class="muted"></p></div>
+    <button class="ghost close" data-close>Close</button>
+  </div>
+  <div class="dbody">
+    <div id="dPages" class="pages"></div>
+    <aside>
+      <div id="dTags" class="tags"></div>
+      <table id="dFields"></table>
+      <details id="dTextBox"><summary>Text read from the pages</summary><pre id="dText"></pre></details>
+    </aside>
+  </div>
+</dialog>
+
+<dialog id="setup">
+  <div class="dhead"><h2>Phone setup</h2><button class="ghost close" data-close>Close</button></div>
+  <p>Give these two values to the phone app. Keep the key private: it lets a device add or delete documents.</p>
+  <label>Server address<input id="sUrl" readonly></label>
+  <label>Key<div class="row"><input id="sToken" type="password" readonly><button id="showTok" class="ghost">Show</button><button id="copyTok">Copy</button></div></label>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

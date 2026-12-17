@@ -1,0 +1,28 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: amine-docs_server_1
+      APP_PORT: 8000
+      # The phone app uses /api with its own key; the web page needs the Umbrel login.
+      PROXY_AUTH_WHITELIST: "/api/*"
+
+  server:
+    image: python:3.13-alpine
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    command: ["python", "-u", "/app/server.py"]
+    environment:
+      DATA_DIR: /data
+      PORT: "8000"
+    volumes:
+      - ${APP_DATA_DIR}/app:/app:ro
+      - ${APP_DATA_DIR}/data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      start_period: 10s
+      interval: 30s
+      timeout: 5s
+      retries: 3

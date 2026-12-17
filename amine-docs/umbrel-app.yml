@@ -1,0 +1,31 @@
+manifestVersion: 1
+id: amine-docs
+name: Docs
+tagline: Your scanned documents, on your home server
+icon: https://raw.githubusercontent.com/amine0110/umbrel-apps/main/amine-docs/icon.svg
+category: files
+version: "1.0.0"
+port: 4185
+description: >-
+  Docs keeps a copy of the documents you scan with the RealSize iPhone app
+  (ID cards, passports, letters…) and shows them in your browser: search by
+  title, name, number or any text read from the page, filter by kind, open a
+  document to see every page and the details read from it, download or print.
+
+
+  The web page is protected by your Umbrel login. The phone sends documents to
+  /api with a private key that you find under "Phone setup" in the app.
+  Documents deleted on the phone are moved to a trash folder, never erased.
+developer: Amine
+website: https://github.com/amine0110/umbrel-apps
+submitter: Amine
+submission: https://github.com/amine0110/umbrel-apps
+repo: https://github.com/amine0110/umbrel-apps
+support: https://github.com/amine0110/umbrel-apps/issues
+gallery: []
+releaseNotes: >-
+  First version.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
