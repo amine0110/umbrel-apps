@@ -9,7 +9,8 @@ To add the store: Umbrel → App Store → ⋯ → **Community App Stores** → 
 
 A home copy of the documents scanned with the RealSize iPhone app, shown in the
 browser: search (title, details, text read from the pages), filter by kind, open
-a document to see its pages and details, download or print.
+a document to see its pages and details, download or print. ID cards and passports
+are laid out like in the phone app: all sides on one A4 page, at real size.
 
 - Python standard library only. Image `ghcr.io/amine0110/umbrel-docs` (built from
   `docs-server/` by GitHub Actions on every push to `main`).

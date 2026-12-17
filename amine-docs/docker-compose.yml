@@ -9,7 +9,7 @@ services:
       PROXY_AUTH_WHITELIST: "/api/*"
 
   server:
-    image: ghcr.io/amine0110/umbrel-docs:1.0.3
+    image: ghcr.io/amine0110/umbrel-docs:1.0.4
     user: "1000:1000"
     init: true
     restart: on-failure
