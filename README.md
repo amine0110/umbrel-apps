@@ -30,7 +30,8 @@ All calls need `Authorization: Bearer <key>`. IDs are UUIDs.
 | `PUT /api/v1/docs/<id>` | Create or replace a document (JSON below). Images of pages no longer listed are removed. |
 | `PUT /api/v1/docs/<id>/pages/<pageId>.jpg` | Page image, JPEG body, max 40 MB |
 | `DELETE /api/v1/docs/<id>` | Move the document to the trash |
-| `GET /api/v1/docs/<id>` | The stored document |
+| `GET /api/v1/docs/<id>` | The stored document (pages carry `hasImage`) |
+| `GET /api/v1/docs/<id>/pages/<pageId>.jpg` | A page image, to restore the phone after a reinstall |
 
 Document JSON (unknown fields are ignored):
 

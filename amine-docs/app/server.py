@@ -217,6 +217,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.error(400, "expected a JPEG")
             write_atomic(doc_dir(mm.group(1)) / f"{mm.group(2).lower()}.jpg", data)
             return self.send(200, {"ok": True})
+        if mm and m in ("GET", "HEAD"):
+            # Used by the phone to restore its documents after a reinstall.
+            return self.send_file(doc_dir(mm.group(1)) / f"{mm.group(2).lower()}.jpg", "image/jpeg")
 
         return self.error(404, "unknown API path")
 
