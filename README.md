@@ -53,8 +53,16 @@ app: cropped, straightened, enhanced).
 ### Try it locally
 
 ```bash
-DATA_DIR=/tmp/docs-test PORT=4185 python3 amine-docs/app/server.py
+DATA_DIR=/tmp/docs-test PORT=4185 python3 amine-docs/releases/1.0.2/server.py
 python3 tools/seed_test.py http://localhost:4185 "$(cat /tmp/docs-test/token)"
 ```
 
 `seed_test.py` uploads made-up documents only and refuses any non-local address.
+
+### Releasing a new version
+
+Umbrel's app update replaces `umbrel-app.yml` and `docker-compose.yml` but keeps
+files that already exist in the app folder. So each version's code goes in a new
+folder: copy `amine-docs/releases/<old>` to `amine-docs/releases/<new>`, change it,
+point the volume in `docker-compose.yml` at the new folder, and bump `version` in
+`umbrel-app.yml`.
