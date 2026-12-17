@@ -11,8 +11,8 @@ A home copy of the documents scanned with the RealSize iPhone app, shown in the
 browser: search (title, details, text read from the pages), filter by kind, open
 a document to see its pages and details, download or print.
 
-- Python standard library only, running in the official `python:3.13-alpine` image
-  (no custom image to build).
+- Python standard library only. Image `ghcr.io/amine0110/umbrel-docs` (built from
+  `docs-server/` by GitHub Actions on every push to `main`).
 - The web page sits behind the Umbrel login. The phone talks to `/api/*`, which
   Umbrel lets through, protected by a key made on first start
   (shown in the app under **Phone setup**).
@@ -53,7 +53,7 @@ app: cropped, straightened, enhanced).
 ### Try it locally
 
 ```bash
-DATA_DIR=/tmp/docs-test PORT=4185 python3 amine-docs/releases/1.0.2/server.py
+DATA_DIR=/tmp/docs-test PORT=4185 python3 docs-server/server.py
 python3 tools/seed_test.py http://localhost:4185 "$(cat /tmp/docs-test/token)"
 ```
 
@@ -61,8 +61,10 @@ python3 tools/seed_test.py http://localhost:4185 "$(cat /tmp/docs-test/token)"
 
 ### Releasing a new version
 
-Umbrel's app update replaces `umbrel-app.yml` and `docker-compose.yml` but keeps
-files that already exist in the app folder. So each version's code goes in a new
-folder: copy `amine-docs/releases/<old>` to `amine-docs/releases/<new>`, change it,
-point the volume in `docker-compose.yml` at the new folder, and bump `version` in
-`umbrel-app.yml`.
+Umbrel's app update replaces only `umbrel-app.yml` and `docker-compose.yml`, so the
+code ships in the image:
+
+1. Change `docs-server/`, put the new version in `docs-server/VERSION`, push to `main`.
+2. Wait for the "Docs image" action to publish `ghcr.io/amine0110/umbrel-docs:<version>`.
+3. Set that tag in `amine-docs/docker-compose.yml`, bump `version` in
+   `amine-docs/umbrel-app.yml`, push, then press Update in Umbrel.
