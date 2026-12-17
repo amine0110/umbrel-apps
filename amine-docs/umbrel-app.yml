@@ -4,7 +4,7 @@ name: Docs
 tagline: Your scanned documents, on your home server
 icon: https://raw.githubusercontent.com/amine0110/umbrel-apps/main/amine-docs/icon.svg
 category: files
-version: "1.0.2"
+version: "1.0.3"
 port: 4185
 description: >-
   Docs keeps a copy of the documents you scan with the RealSize iPhone app
@@ -24,7 +24,7 @@ repo: https://github.com/amine0110/umbrel-apps
 support: https://github.com/amine0110/umbrel-apps/issues
 gallery: []
 releaseNotes: >-
-  The phone app can now download page images, to restore its documents after a reinstall. Code now ships in a folder per version so updates take effect.
+  The phone app can now download page images, to restore its documents after a reinstall. The app now runs from its own image, so updates take effect.
 dependencies: []
 path: ""
 defaultUsername: ""

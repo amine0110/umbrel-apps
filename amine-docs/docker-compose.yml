@@ -9,17 +9,14 @@ services:
       PROXY_AUTH_WHITELIST: "/api/*"
 
   server:
-    image: python:3.13-alpine
+    image: ghcr.io/amine0110/umbrel-docs:1.0.3
     user: "1000:1000"
     init: true
     restart: on-failure
-    command: ["python", "-u", "/app/server.py"]
     environment:
       DATA_DIR: /data
       PORT: "8000"
     volumes:
-      # One folder per version: Umbrel updates keep files that already exist.
-      - ${APP_DATA_DIR}/releases/1.0.2:/app:ro
       - ${APP_DATA_DIR}/data:/data
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
