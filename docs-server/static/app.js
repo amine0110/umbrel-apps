@@ -47,16 +47,117 @@ function renderKinds() {
     `<button data-kind="${esc(k)}" class="${k === kind ? "on" : ""}">${k === "all" ? "All" : esc(kindName(k))}</button>`).join("");
 }
 
-function openDoc(id) {
-  const d = docs.find((x) => x.id === id);
-  if (!d) return;
-  $("#dTitle").textContent = d.title;
-  $("#dMeta").innerHTML = `${esc(kindName(d.kind))} · added ${fmtDate(d.created)}${d.expiry ? ` · expires ${fmtDate(d.expiry)}` : ""}`;
-  $("#dPages").innerHTML = (d.pages || []).map((p, i) => p.hasImage
+// Cards and passports are shown and printed like the phone app does it:
+// every side at its real size, several on one A4 sheet.
+const PAPER = { w: 210, h: 297 };
+const REAL = { card: { w: 85.6, h: 53.98, r: 3.18, per: 4, gap: 12 },
+               passport: { w: 125, h: 88, r: 3, per: 2, gap: 16 } };
+const loadImg = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+
+function layoutSheet(spec, kind, imgs) {
+  const slots = imgs.map((i) => i.naturalWidth >= i.naturalHeight ? { w: spec.w, h: spec.h } : { w: spec.h, h: spec.w });
+  const cols = kind === "card" && imgs.length > 2 ? 2 : 1;
+  const rows = [];
+  for (let i = 0; i < imgs.length; i += cols) rows.push([...Array(Math.min(cols, imgs.length - i)).keys()].map((k) => i + k));
+  const rowH = rows.map((r) => Math.max(...r.map((i) => slots[i].h)));
+  let y = (PAPER.h - (rowH.reduce((a, b) => a + b, 0) + spec.gap * (rows.length - 1))) / 2;
+  const out = [];
+  rows.forEach((r, ri) => {
+    let x = (PAPER.w - (r.reduce((a, i) => a + slots[i].w, 0) + spec.gap * (r.length - 1))) / 2;
+    for (const i of r) {
+      out.push({ img: imgs[i], x, y: y + (rowH[ri] - slots[i].h) / 2, w: slots[i].w, h: slots[i].h });
+      x += slots[i].w + spec.gap;
+    }
+    y += rowH[ri] + spec.gap;
+  });
+  return out;
+}
+
+function sheetsFor(d, imgs) {
+  const spec = REAL[d.kind];
+  const sheets = [];
+  for (let i = 0; i < imgs.length; i += spec.per) sheets.push(layoutSheet(spec, d.kind, imgs.slice(i, i + spec.per)));
+  return sheets;
+}
+
+function sheetJpeg(spec, items) {
+  const dpmm = 300 / 25.4, c = document.createElement("canvas");
+  c.width = Math.round(PAPER.w * dpmm); c.height = Math.round(PAPER.h * dpmm);
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  for (const it of items) {
+    const [x, y, w, h, r] = [it.x, it.y, it.w, it.h, spec.r].map((v) => v * dpmm);
+    g.save(); g.beginPath(); g.roundRect(x, y, w, h, r); g.clip();
+    g.drawImage(it.img, x, y, w, h); g.restore();
+    g.save(); g.setLineDash([3 * dpmm * 25.4 / 72, 2 * dpmm * 25.4 / 72]); g.lineWidth = 0.35 * dpmm * 25.4 / 72;
+    g.strokeStyle = "#8c8c8c"; g.beginPath(); g.roundRect(x, y, w, h, r); g.stroke(); g.restore();
+  }
+  return c.toDataURL("image/jpeg", 0.92);
+}
+
+// A clean page with only the A4 sheets, so the browser prints them at real size.
+function sheetPrintHtml(spec, sheets, title) {
+  const side = (it) => `<div style="position:absolute;left:${it.x}mm;top:${it.y}mm;width:${it.w}mm;height:${it.h}mm;border-radius:${spec.r}mm;overflow:hidden;outline:0.12mm dashed #8c8c8c"><img src="${it.img.src}" style="width:100%;height:100%;display:block"></div>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+    @page { size: 210mm 297mm; margin: 0; } html, body { margin: 0; padding: 0; background: #fff; }
+    .sheet { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
+    .sheet:last-child { break-after: auto; }</style></head><body>${sheets.map((items) =>
+    `<div class="sheet">${items.map(side).join("")}</div>`).join("")}</body></html>`;
+}
+
+function printSheets(spec, sheets, title) {
+  const f = document.createElement("iframe");
+  f.style.cssText = "position:fixed;width:0;height:0;border:0;right:0;bottom:0";
+  document.body.append(f);
+  const w = f.contentWindow;
+  w.document.open(); w.document.write(sheetPrintHtml(spec, sheets, title)); w.document.close();
+  Promise.all([...w.document.images].map((i) => i.decode().catch(() => {}))).then(() => {
+    w.focus(); w.print(); setTimeout(() => f.remove(), 1000);
+  });
+}
+
+async function renderPages(d) {
+  const pages = d.pages || [];
+  const box = $("#dPages");
+  const missing = pages.filter((p) => !p.hasImage).length;
+  const sides = pages.filter((p) => p.hasImage).map((p, i) =>
+    `<a href="${img(d, p)}" download="${esc(d.title)} - ${i + 1}.jpg">${pages.length === 2 && d.kind === "card" ? (i ? "back" : "front") : `side ${i + 1}`}</a>`).join(" · ");
+  const note = missing ? `<div class="missing">${missing} side${missing > 1 ? "s are" : " is"} still uploading from the phone</div>` : "";
+  const spec = REAL[d.kind];
+  if (spec && pages.some((p) => p.hasImage)) {
+    box.innerHTML = `<div class="missing">Laying out…</div>`;
+    const imgs = (await Promise.all(pages.filter((p) => p.hasImage).map((p) => loadImg(img(d, p))))).filter(Boolean);
+    if ($("#doc").dataset.id !== d.id) return;
+    const sheets = sheetsFor(d, imgs);
+    const pct = (v, of) => `${(v / of * 100).toFixed(4)}%`;
+    box.innerHTML = sheets.map((items, si) => `<figure>
+        <div class="sheet">${items.map((it) => `<div class="side" style="left:${pct(it.x, PAPER.w)};top:${pct(it.y, PAPER.h)};width:${pct(it.w, PAPER.w)};height:${pct(it.h, PAPER.h)};border-radius:${pct(spec.r, it.w)} / ${pct(spec.r, it.h)}"><img src="${it.img.src}" alt=""></div>`).join("")}</div>
+        <figcaption><span>${sheets.length > 1 ? `Sheet ${si + 1} · ` : ""}A4, real size</span><a href="#" data-sheet="${si}">Download page</a></figcaption></figure>`).join("") +
+      note + `<p class="sidelinks muted">Single sides: ${sides}</p><button class="ghost" id="printSheets">Print</button>`;
+    $("#printSheets").addEventListener("click", () => printSheets(spec, sheets, d.title));
+    box.querySelectorAll("[data-sheet]").forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const l = document.createElement("a");
+      l.href = sheetJpeg(spec, sheets[+a.dataset.sheet]);
+      l.download = `${d.title}${sheets.length > 1 ? ` - ${+a.dataset.sheet + 1}` : ""}.jpg`;
+      l.click();
+    }));
+    return;
+  }
+  box.innerHTML = pages.map((p, i) => p.hasImage
     ? `<figure><img src="${img(d, p)}" alt="Page ${i + 1}" loading="lazy">
         <figcaption><span>Page ${i + 1}</span><a href="${img(d, p)}" download="${esc(d.title)} - ${i + 1}.jpg">Download</a></figcaption></figure>`
     : `<div class="missing">Page ${i + 1} is still uploading from the phone</div>`).join("") +
     `<button class="ghost" onclick="window.print()">Print</button>`;
+}
+
+function openDoc(id) {
+  const d = docs.find((x) => x.id === id);
+  if (!d) return;
+  $("#doc").dataset.id = d.id;
+  $("#dTitle").textContent = d.title;
+  $("#dMeta").innerHTML = `${esc(kindName(d.kind))} · added ${fmtDate(d.created)}${d.expiry ? ` · expires ${fmtDate(d.expiry)}` : ""}`;
+  renderPages(d);
   $("#dTags").innerHTML = (d.tags || []).map((t) => `<span class="badge">${esc(t)}</span>`).join("");
   $("#dFields").innerHTML = (d.fields || []).map((f) => `<tr><td>${esc(f.label)}</td><td>${esc(f.value)}</td></tr>`).join("");
   const text = (d.pages || []).map((p) => p.text).filter(Boolean).join("\n\n———\n\n");

@@ -39,7 +39,8 @@ def page(title, lines, size, colour):
 
 SAMPLES = [
     ("ID card – Jane Example", "card", (856, 540), "#1e40af",
-     [["SURNAME  EXAMPLE", "GIVEN NAMES  JANE", "BORN  01.02.1990", "NO.  X1234567"]],
+     [["SURNAME  EXAMPLE", "GIVEN NAMES  JANE", "BORN  01.02.1990", "NO.  X1234567"],
+      ["BACK SIDE", "ADDRESS  1 SAMPLE STREET", "IDXEXAMPLE<<JANE<<<<<<<<"]],
      [("Surname", "EXAMPLE"), ("Given names", "JANE"), ("Document no.", "X1234567"), ("Expiry", "2027-02-01")],
      "2027-02-01T00:00:00Z", ["identity"]),
     ("Passport – John Sample", "passport", (1250, 880), "#7f1d1d",
